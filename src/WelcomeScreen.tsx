@@ -1,26 +1,37 @@
-import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { ArrowRight, HeartHandshake, LogIn } from 'lucide-react-native';
+import { UserPlus, HeartHandshake, LogIn } from 'lucide-react-native';
 import { Brand, Button, Icon, styles as s } from './ui';
 import { colors as c } from './theme';
 
-export function WelcomeScreen({ onRegister, onLogin }: { onRegister: () => void; onLogin: () => void }) {
-  return <ScrollView contentContainerStyle={styles.scroll}>
-    <View style={styles.content}>
-      <Brand/>
-      <View style={styles.intro}>
-        <View accessible={false} style={styles.symbol}>
-          <Icon icon={HeartHandshake} size={88} color={c.success}/>
+export function WelcomeScreen({
+  onRegister,
+  onLogin,
+}: {
+  onRegister: () => void;
+  onLogin: () => void;
+}) {
+  return (
+    <ScrollView contentContainerStyle={styles.scroll}>
+      <View style={styles.content}>
+        <Brand />
+        <View style={styles.intro}>
+          <View accessible={false} style={styles.symbol}>
+            <Icon icon={HeartHandshake} size={88} color={c.success} />
+          </View>
+          <Text accessibilityRole="header" style={styles.title}>
+            Mais tranquilidade para cuidar de você.
+          </Text>
+          <Text style={[s.body, styles.description]}>
+            Organize seus medicamentos e acompanhe suas doses, um dia de cada vez.
+          </Text>
         </View>
-        <Text accessibilityRole="header" style={styles.title}>Mais tranquilidade para cuidar de você.</Text>
-        <Text style={[s.body, styles.description]}>Boas-vindas ao MedCare. Seu cuidado começa aqui, um dia de cada vez.</Text>
+        <View style={styles.actions}>
+          <Button title="Criar conta" icon={UserPlus} onPress={onRegister} />
+          <Button title="Já tenho conta" icon={LogIn} secondary onPress={onLogin} />
+        </View>
       </View>
-      <View style={styles.actions}>
-        <Button title="Criar conta" icon={ArrowRight} onPress={onRegister}/>
-        <Button title="Já tenho conta" icon={LogIn} secondary onPress={onLogin}/>
-      </View>
-    </View>
-  </ScrollView>;
+    </ScrollView>
+  );
 }
 
 const styles = StyleSheet.create({

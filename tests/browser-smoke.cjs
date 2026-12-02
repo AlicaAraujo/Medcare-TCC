@@ -1,25 +1,29 @@
-// Optional browser QA: NODE_PATH can point to an existing Playwright installation.
+// Valida as telas públicas sem configurar um serviço de autenticação real.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const baseURL = process.env.MEDCARE_TEST_URL || 'http://localhost:8081';
 
 (async () => {
   const browser = await chromium.launch({ channel: 'msedge', headless: true });
   const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
   const errors = [];
-  page.on('pageerror', error => errors.push(error.message));
+  page.on('pageerror', (error) => errors.push(error.message));
   const output = path.resolve('.expo/qa');
   fs.mkdirSync(output, { recursive: true });
   try {
-    await page.goto('http://localhost:8081', { waitUntil: 'networkidle', timeout: 120000 });
+    await page.goto(baseURL, { waitUntil: 'networkidle', timeout: 120000 });
     await page.getByRole('button', { name: 'Já tenho conta', exact: true }).waitFor();
     assert.equal(await page.getByLabel('E-mail', { exact: true }).count(), 0);
     for (const width of [1366, 390, 320]) {
       await page.setViewportSize({ width, height: 844 });
       await page.waitForTimeout(400);
       await page.screenshot({ path: path.join(output, `welcome-${width}.png`), fullPage: true });
-      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
+      assert.equal(
+        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+        true,
+      );
     }
     await page.getByRole('button', { name: 'Criar conta', exact: true }).click();
     await page.getByLabel('Seu nome', { exact: true }).waitFor();
@@ -36,10 +40,17 @@ const path = require('node:path');
     await page.getByLabel('E-mail', { exact: true }).fill('teste@example.com');
     await page.getByLabel('Senha', { exact: true }).fill('secret-test-password');
     await page.getByRole('button', { name: 'Mostrar senha', exact: true }).click();
-    assert.equal(await page.getByLabel('Senha', { exact: true }).evaluate(input => input.type), 'text');
+    assert.equal(
+      await page.getByLabel('Senha', { exact: true }).evaluate((input) => input.type),
+      'text',
+    );
     await page.getByRole('button', { name: 'Ocultar senha', exact: true }).click();
     await page.getByRole('button', { name: 'Entrar', exact: true }).click();
-    await page.getByText('O acesso está temporariamente indisponível. Tente novamente mais tarde.', { exact: true }).waitFor();
+    await page
+      .getByText('O acesso está temporariamente indisponível. Tente novamente mais tarde.', {
+        exact: true,
+      })
+      .waitFor();
     assert.equal(await page.getByRole('tab', { name: 'Início' }).count(), 0);
     await page.getByRole('button', { name: 'Criar uma conta', exact: true }).click();
     await page.getByLabel('Seu nome', { exact: true }).fill('Usuária de teste');
@@ -51,7 +62,10 @@ const path = require('node:path');
       await page.setViewportSize({ width, height: 844 });
       await page.waitForTimeout(400);
       await page.screenshot({ path: path.join(output, `register-${width}.png`), fullPage: true });
-      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
+      assert.equal(
+        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+        true,
+      );
     }
     await page.getByRole('button', { name: 'Já tenho uma conta', exact: true }).click();
     await page.getByRole('button', { name: 'Esqueci minha senha', exact: true }).click();
@@ -62,13 +76,32 @@ const path = require('node:path');
     await page.getByRole('button', { name: 'Não recebi a confirmação', exact: true }).click();
     assert.equal(await page.getByLabel('Senha', { exact: true }).count(), 0);
     await page.getByRole('button', { name: 'Reenviar confirmação', exact: true }).click();
-    await page.getByText('O acesso está temporariamente indisponível. Tente novamente mais tarde.', { exact: true }).waitFor();
-    await page.goto('http://localhost:8081/#error=access_denied&error_code=otp_expired');
+    await page
+      .getByText('O acesso está temporariamente indisponível. Tente novamente mais tarde.', {
+        exact: true,
+      })
+      .waitFor();
+    await page.goto(`${baseURL}/#error=access_denied&error_code=otp_expired`);
     await page.reload({ waitUntil: 'networkidle' });
-    await page.getByText('Este link expirou ou não é válido. Solicite um novo e-mail de confirmação ou de recuperação de senha.', { exact: true }).waitFor();
+    await page
+      .getByText(
+        'Este link expirou ou não é válido. Solicite um novo e-mail de confirmação ou de recuperação de senha.',
+        { exact: true },
+      )
+      .waitFor();
     await page.getByRole('button', { name: 'Fechar aviso', exact: true }).click();
-    assert.equal(await page.getByRole('button', { name: 'Salvar nova senha', exact: true }).count(), 0);
+    assert.equal(
+      await page.getByRole('button', { name: 'Salvar nova senha', exact: true }).count(),
+      0,
+    );
     assert.deepEqual(errors, []);
-    console.log('PASS: welcome, both entry paths, back navigation, login gate, field validation, visibility toggle, registration, recovery and 320/390/1366 layouts.');
-  } finally { await browser.close(); }
-})().catch(error => { console.error(error); process.exitCode = 1; });
+    console.log(
+      'PASS: welcome, both entry paths, back navigation, login gate, field validation, visibility toggle, registration, recovery and 320/390/1366 layouts.',
+    );
+  } finally {
+    await browser.close();
+  }
+})().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

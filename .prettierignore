@@ -1,0 +1,16 @@
+node_modules/
+.expo/
+.pnpm-store/
+dist/
+web-build/
+android/
+ios/
+pnpm-lock.yaml
+.env
+.env.*
+local-notes/
+artifacts/
+supabase/.temp/
+coverage/
+playwright-report/
+test-results/

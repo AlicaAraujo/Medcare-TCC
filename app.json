@@ -1,1 +1,42 @@
-{"expo":{"name":"MedCare","slug":"medcare","version":"1.0.0","orientation":"portrait","userInterfaceStyle":"light","scheme":"medcare","android":{"package":"br.uesc.medcare","permissions":["POST_NOTIFICATIONS","SCHEDULE_EXACT_ALARM"]},"ios":{"bundleIdentifier":"br.uesc.medcare","supportsTablet":false},"plugins":["expo-sqlite",["expo-notifications",{"defaultChannel":"medicamentos"}]],"web":{"bundler":"metro"}}}
+{
+  "expo": {
+    "name": "MedCare",
+    "slug": "medcare",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "scheme": "medcare",
+    "android": {
+      "package": "br.uesc.medcare",
+      "permissions": [
+        "POST_NOTIFICATIONS",
+        "SCHEDULE_EXACT_ALARM",
+        "USE_FULL_SCREEN_INTENT"
+      ]
+    },
+    "ios": {
+      "bundleIdentifier": "br.uesc.medcare",
+      "supportsTablet": false
+    },
+    "plugins": [
+      "expo-sqlite",
+      [
+        "expo-notifications",
+        {
+          "defaultChannel": "medicamentos"
+        }
+      ],
+      "expo-status-bar",
+      "./plugins/withMedCareAlarms"
+    ],
+    "web": {
+      "bundler": "metro"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "9c583054-58ac-4711-b64b-a86c715e9ebb"
+      }
+    },
+    "owner": "aliciaaraujos-team"
+  }
+}

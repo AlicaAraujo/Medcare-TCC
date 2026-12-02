@@ -1,4 +1,4 @@
--- Apply after schema.sql on projects created with the initial MedCare schema.
+-- Compatibilidade e isolamento por conta para projetos com a estrutura inicial.
 begin;
 
 alter table public.medications add column if not exists is_active boolean not null default true;
@@ -11,9 +11,13 @@ alter table public.dose_logs add column if not exists scheduled_time time;
 create unique index if not exists medications_id_owner_idx on public.medications(id, user_id);
 do $$
 begin
-  if not exists (select 1 from pg_constraint where conname = 'dose_logs_medication_owner_fk' and conrelid = 'public.dose_logs'::regclass) then
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'dose_logs_medication_owner_fk'
+      and conrelid = 'public.dose_logs'::regclass
+  ) then
     alter table public.dose_logs add constraint dose_logs_medication_owner_fk
-      foreign key(medication_id, user_id) references public.medications(id, user_id);
+      foreign key (medication_id, user_id) references public.medications(id, user_id);
   end if;
 end $$;
 
@@ -36,18 +40,20 @@ create policy "medications_update_own" on public.medications for update to authe
 create policy "dose_logs_select_own" on public.dose_logs for select to authenticated
   using ((select auth.uid()) = user_id);
 create policy "dose_logs_insert_own" on public.dose_logs for insert to authenticated
-  with check ((select auth.uid()) = user_id and exists (
-    select 1 from public.medications m
-    where m.id = medication_id and m.user_id = (select auth.uid()) and m.is_active
-  ));
+  with check (
+    (select auth.uid()) = user_id and exists (
+      select 1 from public.medications m
+      where m.id = medication_id and m.user_id = (select auth.uid()) and m.is_active
+    )
+  );
 
--- Capture the prescription as it was when the dose was recorded.
+-- Guarda os dados do medicamento no momento do registro da dose.
 create or replace function public.capture_medcare_dose()
 returns trigger language plpgsql security invoker set search_path = '' as $$
 declare medication public.medications%rowtype;
 begin
   select * into strict medication from public.medications
-    where id = new.medication_id and user_id = new.user_id and is_active;
+  where id = new.medication_id and user_id = new.user_id and is_active;
   if new.status not in ('taken', 'missed') then
     raise exception 'A dose must have a final status';
   end if;

@@ -11,3 +11,14 @@ dist/
 *.key
 *.mobileprovision
 web-build/
+android/
+ios/
+*.apk
+*.aab
+supabase/.temp/
+local-notes/
+artifacts/
+*.log
+coverage/
+playwright-report/
+test-results/
